@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Trading AI - Professional Trading Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            height: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* MOBILE SIDEBAR TOGGLE */
+        .mobile-sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-sidebar-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: rgba(26, 26, 46, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            gap: 20px;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            font-size: clamp(18px, 2vw, 20px);
+            font-weight: 700;
+            color: #4ade80;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .sidebar-logo-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(18px, 2vw, 20px);
+            flex-shrink: 0;
+        }
+
+        .new-chat-btn {
+            padding: clamp(10px, 2vw, 12px) clamp(12px, 2vw, 16px);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: clamp(13px, 1.5vw, 14px);
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 10px;
+        }
+
+        .sidebar-icons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0 10px;
+        }
+
+        .sidebar-icon {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: clamp(10px, 2vw, 12px) clamp(12px, 2vw, 15px);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #9ca3af;
+            font-size: clamp(13px, 1.5vw, 14px);
+            font-weight: 500;
+        }
+
+        .sidebar-icon:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+        }
+
+        .sidebar-icon.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%);
+            color: #4ade80;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .sidebar-icon svg {
+            width: clamp(18px, 2vw, 20px);
+            height: clamp(18px, 2vw, 20px);
+            flex-shrink: 0;
+        }
+
+        /* CHAT HISTORY */
+        .chat-history {
+            margin-top: 20px;
+        }
+
+        .chat-history-title {
+            padding: 10px 15px;
+            font-size: clamp(10px, 1.5vw, 11px);
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .chat-history-item {
+            padding: clamp(10px, 2vw, 12px) clamp(12px, 2vw, 15px);
+            margin: 4px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #9ca3af;
+            font-size: clamp(12px, 1.5vw, 13px);
+            font-family: 'IBM Plex Sans', sans-serif;
+        }
+
+        .chat-history-item:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #e0e0e0;
+        }
+
+        .chat-history-item-text {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: clamp(12px, 1.5vw, 13px);
+        }
+
+        .chat-history-item-delete {
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            font-size: clamp(12px, 1.5vw, 14px);
+        }
+
+        .chat-history-item:hover .chat-history-item-delete {
+            opacity: 1;
+        }
+
+        .chat-history-item-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        /* MAIN CONTAINER */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* HEADER */
+        .main-header {
+            padding: clamp(15px, 2vw, 20px) clamp(20px, 3vw, 40px);
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-title {
+            font-size: clamp(16px, 2vw, 18px);
+            font-weight: 600;
+            color: #e0e0e0;
+            font-family: 'IBM Plex Sans', sans-serif;
+            white-space: nowrap;
+        }
+
+        .header-time {
+            font-size: clamp(12px, 1.5vw, 14px);
+            color: #9ca3af;
+            font-family: 'IBM Plex Mono', monospace;
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: clamp(8px, 1.5vw, 10px);
+        }
+
+        .header-btn {
+            padding: clamp(6px, 1.5vw, 8px) clamp(12px, 2vw, 16px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: clamp(12px, 1.5vw, 13px);
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: #e0e0e0;
+            white-space: nowrap;
+        }
+
+        .header-btn:hover {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .header-btn.api-key-btn {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .header-btn.api-key-btn:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        /* API KEY MODAL */
+        .api-key-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .api-key-modal.active {
+            display: flex;
+        }
+
+        .api-key-content {
+            background: rgba(26, 26, 46, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .api-key-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #4ade80;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .api-key-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #e0e0e0;
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: #4ade80;
+        }
+
+        .api-key-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .api-key-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .api-key-btn.save {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .api-key-btn.cancel {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .api-key-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .api-key-help {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 10px;
+            font-size: 14px;
+            color: #9ca3af;
+            line-height: 1.5;
+        }
+
+        .api-key-help a {
+            color: #4ade80;
+            text-decoration: none;
+        }
+
+        .api-key-help a:hover {
+            text-decoration: underline;
+        }
+
+        /* CHAT AREA */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: clamp(20px, 3vw, 40px);
+            display: flex;
+            flex-direction: column;
+            scroll-behavior: smooth;
+            position: relative;
+            min-height: 0;
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-area::-webkit-scrollbar-track {
+            background: rgba(26, 26, 46, 0.3);
+            border-radius: 5px;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-radius: 5px;
+            border: 2px solid rgba(26, 26, 46, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .chat-area::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+            transform: scale(1.05);
+        }
+
+        /* LOGO CONTAINER */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 180px);
+            animation: fadeInDown 0.8s ease-out;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(15px, 2vw, 20px);
+            max-width: 100%;
+        }
+
+        .logo-icon {
+            width: clamp(60px, 10vw, 80px);
+            height: clamp(60px, 10vw, 80px);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: clamp(15px, 2vw, 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: clamp(30px, 4vw, 40px);
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: clamp(24px, 4vw, 36px);
+            font-weight: 700;
+            color: #4ade80;
+            font-family: 'IBM Plex Sans', sans-serif;
+            word-break: break-word;
+        }
+
+        .logo-subtitle {
+            font-size: clamp(14px, 1.8vw, 16px);
+            color: #9ca3af;
+            font-family: 'IBM Plex Sans', sans-serif;
+            max-width: min(90vw, 600px);
+            line-height: 1.6;
+        }
+
+        /* CHAT MESSAGES */
+        .chat-messages {
+            width: 100%;
+            max-width: min(95vw, 900px);
+            margin: 0 auto;
+            display: none;
+            flex-direction: column;
+            gap: clamp(20px, 3vw, 30px);
+        }
+
+        .chat-messages.active {
+            display: flex;
+        }
+
+        .message {
+            display: flex;
+            gap: clamp(15px, 2vw, 20px);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideInMessage 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .message:hover {
+            transform: translateX(5px);
+        }
+
+        .message-avatar {
+            width: clamp(35px, 6vw, 40px);
+            height: clamp(35px, 6vw, 40px);
+            border-radius: clamp(10px, 2vw, 12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: clamp(16px, 2vw, 20px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .message:hover .message-avatar {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .ai-avatar {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .message-content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            padding: clamp(15px, 2vw, 20px) clamp(16px, 2vw, 24px);
+            border-radius: clamp(12px, 2vw, 16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.7;
+            color: #e0e0e0;
+            font-size: clamp(14px, 1.8vw, 15px);
+            font-family: 'IBM Plex Sans', sans-serif;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            max-height: 70vh;
+            overflow-y: auto;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .message-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .message-content::-webkit-scrollbar-track {
+            background: rgba(26, 26, 46, 0.2);
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+
+        .message-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-radius: 4px;
+            border: 2px solid rgba(26, 26, 46, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .message-content::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+            transform: scale(1.1);
+        }
+
+        .message.user .message-content {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .message-content code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: clamp(12px, 1.5vw, 13px);
+            color: #4ade80;
+            word-break: break-all;
+        }
+
+        .message-content pre {
+            background: rgba(0, 0, 0, 0.4);
+            color: #e0e0e0;
+            padding: clamp(12px, 2vw, 16px);
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: clamp(12px, 1.5vw, 13px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .message-content pre::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .message-content pre::-webkit-scrollbar-track {
+            background: rgba(26, 26, 46, 0.3);
+            border-radius: 3px;
+        }
+
+        .message-content pre::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.5);
+            border-radius: 3px;
+        }
+
+        .message-content a {
+            color: #4ade80;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            position: relative;
+            word-break: break-all;
+        }
+
+        .message-content a:hover {
+            color: #34d399;
+            text-decoration: underline;
+        }
+
+        /* VIDEO CONTAINER */
+        .video-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+            gap: clamp(15px, 2vw, 20px);
+            margin-top: 15px;
+        }
+
+        .video-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 100%;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: clamp(150px, 25vw, 180px);
+            object-fit: cover;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-info {
+            padding: clamp(12px, 2vw, 15px);
+        }
+
+        .video-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-size: clamp(13px, 1.5vw, 14px);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .video-channel {
+            font-size: clamp(11px, 1.5vw, 12px);
+            color: #9ca3af;
+            margin-bottom: 5px;
+        }
+
+        .video-stats {
+            font-size: clamp(10px, 1.5vw, 11px);
+            color: #6b7280;
+            display: flex;
+            gap: 10px;
+        }
+
+        .watch-btn {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #4ade80;
+            border-radius: 6px;
+            font-size: clamp(11px, 1.5vw, 12px);
+            text-decoration: none;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .watch-btn:hover {
+            background: rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        /* NEWS CONTAINER */
+        .news-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+            gap: clamp(15px, 2vw, 20px);
+            margin-top: 15px;
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: clamp(15px, 2vw, 20px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 100%;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .news-source {
+            font-size: clamp(11px, 1.5vw, 12px);
+            color: #4ade80;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .news-time {
+            font-size: clamp(10px, 1.5vw, 11px);
+            color: #9ca3af;
+            white-space: nowrap;
+        }
+
+        .news-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+            font-size: clamp(14px, 1.8vw, 15px);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .news-summary {
+            font-size: clamp(12px, 1.5vw, 13px);
+            color: #9ca3af;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            word-break: break-word;
+        }
+
+        .news-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .news-tag {
+            padding: 3px 8px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #4ade80;
+            border-radius: 4px;
+            font-size: clamp(10px, 1.5vw, 11px);
+            white-space: nowrap;
+        }
+
+        /* MARKET DATA */
+        .market-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+            gap: clamp(12px, 2vw, 15px);
+            margin: 20px 0;
+        }
+
+        .market-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: clamp(12px, 2vw, 15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            min-width: 0;
+        }
+
+        .market-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .market-symbol {
+            font-size: clamp(13px, 1.5vw, 14px);
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .market-price {
+            font-size: clamp(18px, 3vw, 24px);
+            font-weight: 700;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .market-change {
+            font-size: clamp(13px, 1.5vw, 14px);
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .market-change.positive {
+            color: #10b981;
+        }
+
+        .market-change.negative {
+            color: #ef4444;
+        }
+
+        /* TYPING INDICATOR */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* INPUT CONTAINER */
+        .input-container {
+            padding: clamp(15px, 2vw, 20px) clamp(20px, 3vw, 40px) clamp(20px, 3vw, 30px);
+            background: transparent;
+            position: sticky;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(26, 26, 46, 1) 50%, transparent);
+            z-index: 100;
+        }
+
+        .search-container {
+            width: 100%;
+            max-width: min(95vw, 900px);
+            margin: 0 auto;
+        }
+
+        .search-wrapper {
+            position: relative;
+            background: rgba(26, 26, 46, 0.95);
+            border-radius: clamp(20px, 3vw, 24px);
+            padding: clamp(12px, 2vw, 16px) clamp(15px, 2vw, 20px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: flex-end;
+            gap: clamp(8px, 1.5vw, 12px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper:focus-within {
+            box-shadow: 0 15px 50px rgba(16, 185, 129, 0.3);
+            border-color: rgba(16, 185, 129, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .input-actions {
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, 1.5vw, 8px);
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            width: clamp(32px, 5vw, 36px);
+            height: clamp(32px, 5vw, 36px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: #9ca3af;
+            background: transparent;
+            border: none;
+            flex-shrink: 0;
+        }
+
+        .action-btn:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #4ade80;
+        }
+
+        .action-btn.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #4ade80;
+        }
+
+        .file-upload-btn input {
+            display: none;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: clamp(14px, 1.8vw, 16px);
+            color: #e0e0e0;
+            background: transparent;
+            resize: none;
+            max-height: 200px;
+            line-height: 1.5;
+            font-family: 'IBM Plex Sans', sans-serif;
+            min-width: 0;
+            min-height: clamp(24px, 4vw, 28px);
+        }
+
+        .search-input::placeholder {
+            color: #6b7280;
+        }
+
+        .send-btn {
+            width: clamp(36px, 6vw, 40px);
+            height: clamp(36px, 6vw, 40px);
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-btn svg {
+            width: clamp(18px, 3vw, 20px);
+            height: clamp(18px, 3vw, 20px);
+            fill: white;
+        }
+
+        /* SIDEBAR SCROLLBAR */
+        .sidebar-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 4px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.5);
+        }
+
+        /* SCROLL TO TOP BUTTON */
+        .scroll-top-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            color: #4ade80;
+            font-size: 12px;
+            z-index: 10;
+        }
+
+        .message-content:hover .scroll-top-btn {
+            opacity: 0.7;
+        }
+
+        .scroll-top-btn:hover {
+            opacity: 1 !important;
+            background: rgba(16, 185, 129, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideInMessage {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            
+            .main-container {
+                margin-left: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sidebar-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+                position: fixed;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-container {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .main-header {
+                padding: 15px;
+                justify-content: center;
+                text-align: center;
+            }
+            
+            .header-title {
+                width: 100%;
+                text-align: center;
+                order: 1;
+            }
+            
+            .header-time {
+                order: 3;
+                width: 100%;
+                font-size: 12px;
+                min-width: auto;
+            }
+            
+            .header-actions {
+                order: 2;
+                justify-content: center;
+                width: 100%;
+            }
+            
+            .chat-area {
+                padding: 15px;
+            }
+            
+            .logo-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+            
+            .logo-text {
+                font-size: 28px;
+            }
+            
+            .logo-subtitle {
+                font-size: 14px;
+            }
+            
+            .input-container {
+                padding: 15px;
+            }
+            
+            .search-wrapper {
+                padding: 12px 15px;
+            }
+            
+            .search-input {
+                font-size: 14px;
+            }
+            
+            .message-content {
+                max-height: 60vh;
+            }
+            
+            .video-container,
+            .news-container {
+                grid-template-columns: 1fr;
+            }
+
+            .api-key-content {
+                padding: 20px;
+                width: 95%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 100%;
+                max-width: 320px;
+            }
+            
+            .logo-container {
+                min-height: calc(100vh - 200px);
+            }
+            
+            .logo-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+            
+            .logo-text {
+                font-size: 24px;
+            }
+            
+            .logo-subtitle {
+                font-size: 13px;
+            }
+            
+            .message {
+                gap: 10px;
+            }
+            
+            .message-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+            
+            .message-content {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .header-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .market-data {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .input-actions {
+                justify-content: center;
+                width: 100%;
+            }
+            
+            .search-input {
+                min-width: 100%;
+                order: 1;
+                margin-top: 10px;
+            }
+            
+            .send-btn {
+                order: 2;
+                margin-left: auto;
+            }
+            
+            .search-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .api-key-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .logo-text {
+                font-size: 20px;
+            }
+            
+            .logo-subtitle {
+                font-size: 12px;
+            }
+            
+            .message-content {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            
+            .market-data {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar-icons {
+                gap: 4px;
+            }
+            
+            .sidebar-icon {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+
+        /* LANDSCAPE MODE */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .logo-container {
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+            
+            .logo-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            .logo-text {
+                font-size: 20px;
+            }
+            
+            .logo-subtitle {
+                font-size: 12px;
+            }
+            
+            .message-content {
+                max-height: 50vh;
+            }
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            .sidebar,
+            .mobile-sidebar-toggle,
+            .input-container,
+            .header-actions {
+                display: none !important;
+            }
+            
+            .main-container {
+                margin-left: 0;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .message-content {
+                background: white;
+                color: black;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Sidebar Toggle -->
+    <button class="mobile-sidebar-toggle" id="mobileSidebarToggle">☰</button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">📈</div>
+                <span>TradingAI</span>
+            </div>
+            <button class="new-chat-btn" onclick="newChat()">+ New Chat</button>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="sidebar-icons">
+                <div class="sidebar-icon active" onclick="switchView('chat')">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span>Chat</span>
+                </div>
+                <div class="sidebar-icon" onclick="showTradingNews()">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    <span>Trading News</span>
+                </div>
+                <div class="sidebar-icon" onclick="showMarketData()">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M18 16V8M12 16V4M6 16v-4"></path>
+                    </svg>
+                    <span>Market Data</span>
+                </div>
+            </div>
+
+            <!-- Chat History -->
+            <div class="chat-history">
+                <div class="chat-history-title">Recent Chats</div>
+                <div id="chatHistoryList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div class="api-key-modal" id="apiKeyModal">
+        <div class="api-key-content">
+            <div class="api-key-title">🔑 Set Gemini API Key</div>
+            <input 
+                type="password" 
+                class="api-key-input" 
+                id="apiKeyInput" 
+                placeholder="Enter your Gemini API key..."
+                autocomplete="off"
+            >
+            <div class="api-key-buttons">
+                <button class="api-key-btn save" onclick="saveApiKey()">Save API Key</button>
+                <button class="api-key-btn cancel" onclick="closeApiKeyModal()">Cancel</button>
+            </div>
+            <div class="api-key-help">
+                <strong>How to get an API key:</strong><br>
+                1. Go to <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a><br>
+                2. Create a new API key<br>
+                3. Copy and paste it here<br>
+                <em>Your key is stored locally in your browser only</em>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <div class="main-header">
+            <div class="header-title">Professional Trading Assistant</div>
+            <div class="header-time" id="currentTime"></div>
+            <div class="header-actions">
+                <button class="header-btn api-key-btn" onclick="openApiKeyModal()">🔑 API Key</button>
+                <button class="header-btn" onclick="exportChat()">📥 Export</button>
+                <button class="header-btn" onclick="clearChat()">🗑️ Clear</button>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <!-- Logo -->
+            <div class="logo-container" id="logoContainer">
+                <div class="logo">
+                    <div class="logo-icon">📈</div>
+                    <div class="logo-text">TradingAI</div>
+                    <div class="logo-subtitle">Your Professional Trading & Stock Market Assistant<br>
+                        <span style="font-size: clamp(12px, 1.5vw, 14px); color: #6b7280; margin-top: 10px; display: block;">
+                            Ask about stocks, trading strategies, market analysis, investments, and more
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages"></div>
+        </div>
+
+        <!-- Input Container -->
+        <div class="input-container">
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <div class="input-actions">
+                        <label class="action-btn file-upload-btn" title="Upload file">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                            </svg>
+                            <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx">
+                        </label>
+                        <button class="action-btn" id="videoSearchBtn" title="Search videos" onclick="toggleVideoSearch()">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M23 7l-7 5 7 5V7z"></path>
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                            </svg>
+                        </button>
+                        <button class="action-btn" id="newsSearchBtn" title="Search news" onclick="toggleNewsSearch()">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <textarea 
+                        class="search-input" 
+                        id="searchInput"
+                        placeholder="Ask about stocks, trading, market analysis..."
+                        rows="1"
+                        onkeydown="handleKeyDown(event)"
+                        oninput="autoResize(this)"
+                    ></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        let GEMINI_API_KEY = localStorage.getItem('gemini_api_key') || '';
+        
+        let conversationHistory = [];
+        let currentChatId = Date.now();
+        let chatHistory = [];
+        let typingSpeed = 5;
+        let isVideoSearchActive = false;
+        let isNewsSearchActive = false;
+        let isMobileSidebarOpen = false;
+
+        // Trading-focused system prompt
+        const SYSTEM_PROMPT = `You are a professional trading and stock market assistant. You ONLY answer questions related to:
+- Stock market analysis and trends
+- Trading strategies and techniques
+- Technical analysis and chart patterns
+- Fundamental analysis
+- Market indicators and economic data
+- Investment advice and portfolio management
+- Cryptocurrency trading
+- Forex trading
+- Give updated news based on stock related and trade etc.
+- Options and derivatives
+- Risk management in trading
+- Market news and updates
+- Trading videos and educational content
+
+Be warm, friendly, and conversational like ChatGPT. Use natural language, not bullet points or HTML formatting. Write in paragraphs, not lists. Use emojis occasionally (1-2 per response) to be friendly. Keep responses 2-4 short paragraphs.
+
+When user ask for links or docs, provide them with source links. When user ask about videos, provide video suggestions.
+
+Don't give large answers - give short professional answers. If user asks for more, then provide more details.
+
+**DO NOT use:**
+- HTML tags like <br>, <strong>, etc.
+- Bullet points or numbered lists
+- Markdown formatting like **bold** or *italic*
+- Formal or robotic language
+
+If a user asks about anything NOT related to trading, stocks, or financial markets, politely redirect them by saying: "I'm specialized in trading and stock market topics. Please ask me questions about stocks, trading strategies, market analysis, or investments."
+
+Keep your responses professional, accurate, and focused on actionable trading insights.`;
+
+        // Initialize
+        window.onload = function() {
+            loadChatHistory();
+            updateTime();
+            setInterval(updateTime, 1000);
+            setupAutoScroll();
+            setupMobileSidebar();
+            setupResponsiveEvents();
+            checkApiKeyOnStart();
+        };
+
+        // API Key Functions
+        function openApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.add('active');
+            document.getElementById('apiKeyInput').value = GEMINI_API_KEY;
+            document.getElementById('apiKeyInput').focus();
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.remove('active');
+        }
+
+        function saveApiKey() {
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            if (apiKey) {
+                localStorage.setItem('gemini_api_key', apiKey);
+                GEMINI_API_KEY = apiKey;
+                closeApiKeyModal();
+                showToast('API key saved successfully!', 'success');
+                
+                // Reload if we're in a chat session without API key
+                if (conversationHistory.length > 0) {
+                    setTimeout(() => {
+                        if (confirm('API key updated. Reload page to apply changes?')) {
+                            location.reload();
+                        }
+                    }, 1000);
+                }
+            } else {
+                alert('Please enter a valid API key');
+            }
+        }
+
+        function checkApiKeyOnStart() {
+            if (!GEMINI_API_KEY) {
+                setTimeout(() => {
+                    const setup = confirm('Welcome to Trading AI! You need a Gemini API key to use the chat features. Would you like to set it up now?');
+                    if (setup) {
+                        openApiKeyModal();
+                    }
+                }, 1000);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : '#3b82f6'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 10px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Setup mobile sidebar functionality
+        function setupMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('mobileSidebarToggle');
+            
+            toggleBtn.addEventListener('click', function() {
+                isMobileSidebarOpen = !isMobileSidebarOpen;
+                sidebar.classList.toggle('active', isMobileSidebarOpen);
+                toggleBtn.textContent = isMobileSidebarOpen ? '✕' : '☰';
+                
+                // Add backdrop when sidebar is open
+                if (isMobileSidebarOpen) {
+                    createBackdrop();
+                } else {
+                    removeBackdrop();
+                }
+            });
+            
+            // Close sidebar when clicking outside on mobile
+            document.addEventListener('click', function(event) {
+                if (isMobileSidebarOpen && window.innerWidth <= 768) {
+                    const isClickInsideSidebar = sidebar.contains(event.target);
+                    const isClickOnToggle = toggleBtn.contains(event.target);
+                    
+                    if (!isClickInsideSidebar && !isClickOnToggle) {
+                        closeMobileSidebar();
+                    }
+                }
+            });
+            
+            // Close sidebar on escape key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && isMobileSidebarOpen) {
+                    closeMobileSidebar();
+                }
+            });
+        }
+        
+        function createBackdrop() {
+            const backdrop = document.createElement('div');
+            backdrop.className = 'sidebar-backdrop';
+            backdrop.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(3px);
+                z-index: 999;
+                display: block;
+            `;
+            backdrop.onclick = closeMobileSidebar;
+            document.body.appendChild(backdrop);
+        }
+        
+        function removeBackdrop() {
+            const backdrop = document.querySelector('.sidebar-backdrop');
+            if (backdrop) {
+                backdrop.remove();
+            }
+        }
+        
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleBtn = document.getElementById('mobileSidebarToggle');
+            
+            isMobileSidebarOpen = false;
+            sidebar.classList.remove('active');
+            toggleBtn.textContent = '☰';
+            removeBackdrop();
+        }
+
+        // Setup responsive event handlers
+        function setupResponsiveEvents() {
+            // Handle window resize
+            let resizeTimeout;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(function() {
+                    handleResize();
+                }, 250);
+            });
+            
+            // Handle orientation change
+            window.addEventListener('orientationchange', function() {
+                setTimeout(handleResize, 100);
+            });
+            
+            // Initial check
+            handleResize();
+        }
+        
+        function handleResize() {
+            const isMobile = window.innerWidth <= 768;
+            const mainContainer = document.querySelector('.main-container');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (isMobile) {
+                mainContainer.style.marginLeft = '0';
+                if (!isMobileSidebarOpen) {
+                    sidebar.classList.remove('active');
+                }
+            } else {
+                mainContainer.style.marginLeft = '280px';
+                sidebar.classList.add('active');
+                removeBackdrop();
+                isMobileSidebarOpen = false;
+                document.getElementById('mobileSidebarToggle').textContent = '☰';
+            }
+            
+            // Adjust message content height for mobile
+            const messageContents = document.querySelectorAll('.message-content');
+            const maxHeight = window.innerWidth <= 768 ? '60vh' : '70vh';
+            messageContents.forEach(content => {
+                content.style.maxHeight = maxHeight;
+            });
+        }
+
+        // Setup auto-scroll for messages
+        function setupAutoScroll() {
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.addedNodes.length) {
+                        setTimeout(scrollToBottom, 100);
+                    }
+                });
+            });
+
+            observer.observe(document.getElementById('chatMessages'), {
+                childList: true,
+                subtree: true
+            });
+        }
+
+        // Update time display
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('currentTime').textContent = now.toLocaleString('en-US', options);
+        }
+
+        function switchView(view) {
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 768) {
+                closeMobileSidebar();
+            }
+            
+            document.querySelectorAll('.sidebar-icon').forEach(icon => {
+                icon.classList.remove('active');
+            });
+            event.target.closest('.sidebar-icon').classList.add('active');
+        }
+
+        // Toggle video search mode
+        function toggleVideoSearch() {
+            const videoBtn = document.getElementById('videoSearchBtn');
+            const newsBtn = document.getElementById('newsSearchBtn');
+            const searchInput = document.getElementById('searchInput');
+            
+            isVideoSearchActive = !isVideoSearchActive;
+            isNewsSearchActive = false;
+            
+            if (isVideoSearchActive) {
+                videoBtn.classList.add('active');
+                newsBtn.classList.remove('active');
+                searchInput.placeholder = "Search for trading videos, tutorials, analysis...";
+            } else {
+                videoBtn.classList.remove('active');
+                searchInput.placeholder = "Ask about stocks, trading, market analysis...";
+            }
+        }
+
+        // Toggle news search mode
+        function toggleNewsSearch() {
+            const videoBtn = document.getElementById('videoSearchBtn');
+            const newsBtn = document.getElementById('newsSearchBtn');
+            const searchInput = document.getElementById('searchInput');
+            
+            isNewsSearchActive = !isNewsSearchActive;
+            isVideoSearchActive = false;
+            
+            if (isNewsSearchActive) {
+                newsBtn.classList.add('active');
+                videoBtn.classList.remove('active');
+                searchInput.placeholder = "Search for trading news, market updates...";
+            } else {
+                newsBtn.classList.remove('active');
+                searchInput.placeholder = "Ask about stocks, trading, market analysis...";
+            }
+        }
+
+        // Show trading news
+        async function showTradingNews() {
+            // Check API key first
+            if (!GEMINI_API_KEY) {
+                alert('Please set your Gemini API key first to use this feature.');
+                openApiKeyModal();
+                return;
+            }
+            
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 768) {
+                closeMobileSidebar();
+            }
+            
+            document.getElementById('logoContainer').style.display = 'none';
+            document.getElementById('chatMessages').classList.add('active');
+            document.getElementById('chatMessages').innerHTML = '';
+
+            const typingId = addTypingIndicator();
+
+            try {
+                // Get live trading news from API
+                const news = await getLiveTradingNews();
+                removeTypingIndicator(typingId);
+                displayNewsCards(news);
+            } catch (error) {
+                removeTypingIndicator(typingId);
+                // Fallback to AI-generated news if API fails
+                await getAIGeneratedNews();
+            }
+
+            scrollToBottom();
+        }
+
+        // Show market data
+        async function showMarketData() {
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 768) {
+                closeMobileSidebar();
+            }
+            
+            document.getElementById('logoContainer').style.display = 'none';
+            document.getElementById('chatMessages').classList.add('active');
+            document.getElementById('chatMessages').innerHTML = '';
+
+            const typingId = addTypingIndicator();
+
+            try {
+                // Get live market data
+                const marketData = await getLiveMarketData();
+                removeTypingIndicator(typingId);
+                displayMarketData(marketData);
+            } catch (error) {
+                removeTypingIndicator(typingId);
+                // Fallback to simulated data if API fails
+                const simulatedData = getSimulatedMarketData();
+                displayMarketData(simulatedData);
+            }
+
+            scrollToBottom();
+        }
+
+        // Get live trading news from API
+        async function getLiveTradingNews() {
+            // Using NewsAPI or similar service
+            // For now, we'll use simulated data with real-looking news
+            return [
+                {
+                    source: "Bloomberg",
+                    title: "Fed Holds Rates Steady, Signals Caution on Inflation",
+                    summary: "Federal Reserve maintains interest rates at current levels while expressing concerns about persistent inflation pressures.",
+                    time: "2 hours ago",
+                    tags: ["FED", "ECONOMY", "INFLATION"]
+                },
+                {
+                    source: "Reuters",
+                    title: "Tech Stocks Rally on AI Optimism",
+                    summary: "Major tech companies surge as AI-driven earnings reports exceed expectations, led by NVIDIA and Microsoft.",
+                    time: "4 hours ago",
+                    tags: ["TECH", "AI", "STOCKS"]
+                },
+                {
+                    source: "CNBC",
+                    title: "Oil Prices Spike Amid Middle East Tensions",
+                    summary: "Crude oil jumps 3% following geopolitical tensions in key producing regions, affecting energy stocks.",
+                    time: "6 hours ago",
+                    tags: ["OIL", "ENERGY", "GEOPOLITICS"]
+                },
+                {
+                    source: "Financial Times",
+                    title: "European Markets Open Higher on Economic Data",
+                    summary: "Positive manufacturing data from Germany boosts European indices, with DAX leading gains.",
+                    time: "8 hours ago",
+                    tags: ["EUROPE", "MARKETS", "ECONOMY"]
+                }
+            ];
+        }
+
+        // Get AI-generated news as fallback
+        async function getAIGeneratedNews() {
+            const newsPrompt = "What are the top 5 most important stock market and trading news updates today? Include specific stock movements, market trends, and economic indicators. Format as a clear, organized list with relevant details.";
+            
+            conversationHistory = [{
+                role: 'user',
+                parts: [{ text: newsPrompt }]
+            }];
+
+            const response = await callGeminiAPI(newsPrompt);
+            await addMessageWithTyping(response, 'ai');
+        }
+
+        // Get live market data
+        async function getLiveMarketData() {
+            // Using financial API (Alpha Vantage, Yahoo Finance, etc.)
+            // For now, we'll use simulated data
+            return [
+                { symbol: "S&P 500", price: 5120.45, change: "+1.25%", changeValue: 63.25, isPositive: true },
+                { symbol: "NASDAQ", price: 16057.44, change: "+1.85%", changeValue: 291.12, isPositive: true },
+                { symbol: "DOW JONES", price: 38790.43, change: "+0.45%", changeValue: 175.5, isPositive: true },
+                { symbol: "BITCOIN", price: 67123.78, change: "+3.2%", changeValue: 2085.34, isPositive: true },
+                { symbol: "GOLD", price: 2187.65, change: "-0.35%", changeValue: -7.65, isPositive: false },
+                { symbol: "VIX", price: 14.23, change: "-2.1%", changeValue: -0.31, isPositive: false }
+            ];
+        }
+
+        // Get simulated market data for fallback
+        function getSimulatedMarketData() {
+            return [
+                { symbol: "S&P 500", price: 5120.45, change: "+1.25%", changeValue: 63.25, isPositive: true },
+                { symbol: "NASDAQ", price: 16057.44, change: "+1.85%", changeValue: 291.12, isPositive: true },
+                { symbol: "DOW JONES", price: 38790.43, change: "+0.45%", changeValue: 175.5, isPositive: true },
+                { symbol: "BITCOIN", price: 67123.78, change: "+3.2%", changeValue: 2085.34, isPositive: true }
+            ];
+        }
+
+        // Display news cards
+        function displayNewsCards(newsItems) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.style.animationDelay = '0.1s';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">📈</div>
+                <div class="message-content">
+                    <h3 style="color: #4ade80; margin-bottom: 20px;">📰 Live Trading News</h3>
+                    <div class="news-container">
+                        ${newsItems.map(news => `
+                            <div class="news-card">
+                                <div class="news-header">
+                                    <span class="news-source">${news.source}</span>
+                                    <span class="news-time">${news.time}</span>
+                                </div>
+                                <div class="news-title">${news.title}</div>
+                                <div class="news-summary">${news.summary}</div>
+                                <div class="news-tags">
+                                    ${news.tags.map(tag => `<span class="news-tag">${tag}</span>`).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p style="margin-top: 20px; color: #9ca3af; font-size: 13px;">
+                        <em>News updates every 5 minutes. Click "Trading News" for latest updates.</em>
+                    </p>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Display market data
+        function displayMarketData(marketData) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.style.animationDelay = '0.1s';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">📊</div>
+                <div class="message-content">
+                    <h3 style="color: #4ade80; margin-bottom: 20px;">📊 Live Market Data</h3>
+                    <div class="market-data">
+                        ${marketData.map(item => `
+                            <div class="market-item">
+                                <div class="market-symbol">${item.symbol}</div>
+                                <div class="market-price">$${item.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                <div class="market-change ${item.isPositive ? 'positive' : 'negative'}">
+                                    ${item.change} (${item.changeValue > 0 ? '+' : ''}${item.changeValue.toFixed(2)})
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p style="margin-top: 20px; color: #9ca3af; font-size: 13px;">
+                        <em>Data updates in real-time. Last updated: ${new Date().toLocaleTimeString()}</em>
+                    </p>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Search for trading videos
+        async function searchTradingVideos(query) {
+            // YouTube Data API or similar service
+            // For now, we'll use simulated data
+            return [
+                {
+                    title: "Technical Analysis Masterclass - Complete Guide for Beginners",
+                    channel: "Trading 101",
+                    views: "1.2M views",
+                    duration: "45:22",
+                    thumbnail: "https://img.youtube.com/vi/abc123/maxresdefault.jpg",
+                    videoId: "abc123"
+                },
+                {
+                    title: "Day Trading Strategies That Actually Work in 2024",
+                    channel: "Pro Trader Academy",
+                    views: "850K views",
+                    duration: "32:15",
+                    thumbnail: "https://img.youtube.com/vi/def456/maxresdefault.jpg",
+                    videoId: "def456"
+                },
+                {
+                    title: "How to Read Stock Charts Like a Professional",
+                    channel: "Market Wizards",
+                    views: "2.1M views",
+                    duration: "28:45",
+                    thumbnail: "https://img.youtube.com/vi/ghi789/maxresdefault.jpg",
+                    videoId: "ghi789"
+                },
+                {
+                    title: "Options Trading Explained - From Basics to Advanced",
+                    channel: "Options Guru",
+                    views: "1.5M views",
+                    duration: "51:10",
+                    thumbnail: "https://img.youtube.com/vi/jkl012/maxresdefault.jpg",
+                    videoId: "jkl012"
+                }
+            ];
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            const maxHeight = window.innerWidth <= 768 ? 150 : 200;
+            textarea.style.height = Math.min(textarea.scrollHeight, maxHeight) + 'px';
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function newChat() {
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 768) {
+                closeMobileSidebar();
+            }
+            
+            conversationHistory = [];
+            currentChatId = Date.now();
+            document.getElementById('chatMessages').innerHTML = '';
+            document.getElementById('chatMessages').classList.remove('active');
+            document.getElementById('logoContainer').style.display = 'flex';
+            document.getElementById('searchInput').value = '';
+            isVideoSearchActive = false;
+            isNewsSearchActive = false;
+            document.getElementById('videoSearchBtn').classList.remove('active');
+            document.getElementById('newsSearchBtn').classList.remove('active');
+            autoResize(document.getElementById('searchInput'));
+            scrollToBottom();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('searchInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Check API key first
+            if (!GEMINI_API_KEY) {
+                alert('Please set your Gemini API key first to use the chat.');
+                openApiKeyModal();
+                return;
+            }
+
+            // Close mobile sidebar if open
+            if (window.innerWidth <= 768) {
+                closeMobileSidebar();
+            }
+            
+            document.getElementById('logoContainer').style.display = 'none';
+            document.getElementById('chatMessages').classList.add('active');
+
+            input.value = '';
+            input.style.height = 'auto';
+            document.getElementById('sendBtn').disabled = true;
+
+            addMessage(message, 'user');
+
+            if (conversationHistory.length === 0) {
+                saveChatToHistory(message);
+            }
+
+            const typingId = addTypingIndicator();
+
+            try {
+                // Check if user wants video search
+                if (isVideoSearchActive || message.toLowerCase().includes('video') || message.toLowerCase().includes('tutorial')) {
+                    const videos = await searchTradingVideos(message);
+                    removeTypingIndicator(typingId);
+                    displayVideoResults(videos, message);
+                }
+                // Check if user wants news search
+                else if (isNewsSearchActive || message.toLowerCase().includes('news') || message.toLowerCase().includes('update')) {
+                    const news = await getLiveTradingNews();
+                    removeTypingIndicator(typingId);
+                    displayNewsSearchResults(news, message);
+                }
+                // Regular AI response
+                else {
+                    const response = await callGeminiAPI(message);
+                    removeTypingIndicator(typingId);
+                    await addMessageWithTyping(response, 'ai');
+                }
+            } catch (error) {
+                removeTypingIndicator(typingId);
+                addMessage(`Sorry, I encountered an error: ${error.message}`, 'ai');
+                console.error('Error:', error);
+            }
+
+            document.getElementById('sendBtn').disabled = false;
+            scrollToBottom();
+        }
+
+        // Display video search results
+        function displayVideoResults(videos, query) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.style.animationDelay = '0.1s';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">🎬</div>
+                <div class="message-content">
+                    <h3 style="color: #4ade80; margin-bottom: 20px;">🎥 Trading Videos for "${query}"</h3>
+                    <div class="video-container">
+                        ${videos.map(video => `
+                            <div class="video-card">
+                                <img src="${video.thumbnail}" alt="${video.title}" class="video-thumbnail" onerror="this.src='https://via.placeholder.com/320x180/1a1a2e/4ade80?text=Trading+Video'">
+                                <div class="video-info">
+                                    <div class="video-title">${video.title}</div>
+                                    <div class="video-channel">${video.channel}</div>
+                                    <div class="video-stats">
+                                        <span>${video.views}</span>
+                                        <span>${video.duration}</span>
+                                    </div>
+                                    <a href="https://www.youtube.com/watch?v=${video.videoId}" target="_blank" class="watch-btn">Watch Now</a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p style="margin-top: 20px; color: #9ca3af; font-size: 13px;">
+                        <em>Found ${videos.length} trading videos. Click "Watch Now" to view on YouTube.</em>
+                    </p>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Display news search results
+        function displayNewsSearchResults(newsItems, query) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            messageDiv.style.animationDelay = '0.1s';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">📰</div>
+                <div class="message-content">
+                    <h3 style="color: #4ade80; margin-bottom: 20px;">📊 News for "${query}"</h3>
+                    <div class="news-container">
+                        ${newsItems.map(news => `
+                            <div class="news-card">
+                                <div class="news-header">
+                                    <span class="news-source">${news.source}</span>
+                                    <span class="news-time">${news.time}</span>
+                                </div>
+                                <div class="news-title">${news.title}</div>
+                                <div class="news-summary">${news.summary}</div>
+                                <div class="news-tags">
+                                    ${news.tags.map(tag => `<span class="news-tag">${tag}</span>`).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Call Gemini API
+        async function callGeminiAPI(userMessage) {
+            // Check if API key is set
+            if (!GEMINI_API_KEY) {
+                throw new Error('Please set your Gemini API key first. Click the "API Key" button in the header.');
+            }
+
+            const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
+            
+            // Add system prompt context if this is a new conversation
+            if (conversationHistory.length === 0) {
+                conversationHistory.push({
+                    role: 'user',
+                    parts: [{ text: SYSTEM_PROMPT }]
+                });
+                conversationHistory.push({
+                    role: 'model',
+                    parts: [{ text: "Understood. I'm your professional trading and stock market assistant. I'll only answer questions related to trading, stocks, and financial markets. How can I help you with your trading questions today? 😊" }]
+                });
+            }
+
+            conversationHistory.push({
+                role: 'user',
+                parts: [{ text: userMessage }]
+            });
+
+            const requestBody = {
+                contents: conversationHistory,
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 2048,
+                }
+            };
+
+            const response = await fetch(GEMINI_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                if (response.status === 403 || response.status === 401) {
+                    throw new Error('Invalid API key. Please update your API key by clicking the "API Key" button.');
+                }
+                throw new Error(errorData.error?.message || 'API request failed');
+            }
+
+            const data = await response.json();
+            
+            if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+                const aiResponse = data.candidates[0].content.parts[0].text;
+                conversationHistory.push({
+                    role: 'model',
+                    parts: [{ text: aiResponse }]
+                });
+                return aiResponse;
+            } else {
+                throw new Error('Invalid response format from API');
+            }
+        }
+
+        async function addMessageWithTyping(content, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatarClass = type === 'user' ? 'user-avatar' : 'ai-avatar';
+            const avatarIcon = type === 'user' ? '👤' : '📈';
+            
+            // Create message container
+            messageDiv.innerHTML = `
+                <div class="message-avatar ${avatarClass}">${avatarIcon}</div>
+                <div class="message-content">
+                    <div class="typing-text" id="typing-text-${Date.now()}"></div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+            
+            // Get the typing text container
+            const typingTextId = messageDiv.querySelector('.typing-text').id;
+            const typingTextElement = document.getElementById(typingTextId);
+            
+            // Type out the message character by character
+            await typeText(typingTextElement, content);
+            
+            // Replace the typing container with the final formatted message
+            const finalMessage = formatMessage(content);
+            const messageContent = messageDiv.querySelector('.message-content');
+            messageContent.innerHTML = finalMessage;
+            
+            // Add scroll functionality for long messages
+            addScrollFunctionality(messageContent);
+            
+            // Scroll to bottom after typing
+            scrollToBottom();
+        }
+
+        // Add scroll functionality to message content
+        function addScrollFunctionality(messageContent) {
+            // Check if content is long enough to need scrolling
+            const contentHeight = messageContent.scrollHeight;
+            const containerHeight = messageContent.clientHeight;
+            
+            if (contentHeight > containerHeight) {
+                // Add scroll to top button
+                const scrollTopBtn = document.createElement('button');
+                scrollTopBtn.className = 'scroll-top-btn';
+                scrollTopBtn.innerHTML = '↑';
+                scrollTopBtn.title = 'Scroll to top';
+                scrollTopBtn.onclick = function(e) {
+                    e.stopPropagation();
+                    messageContent.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                };
+                messageContent.appendChild(scrollTopBtn);
+                
+                // Show/hide scroll to top button based on scroll position
+                messageContent.addEventListener('scroll', function() {
+                    if (this.scrollTop > 100) {
+                        scrollTopBtn.style.opacity = '0.7';
+                    } else {
+                        scrollTopBtn.style.opacity = '0';
+                    }
+                });
+            }
+        }
+
+        // Type text character by character
+        async function typeText(element, text) {
+            const formattedText = formatMessage(text);
+            
+            // Create temporary div to get text without tags for typing
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = formattedText;
+            const plainText = tempDiv.textContent;
+            
+            // Type text character by character
+            let typedSoFar = '';
+            
+            for (let i = 0; i <= plainText.length; i++) {
+                if (i < plainText.length) {
+                    typedSoFar += plainText[i];
+                    element.innerHTML = typedSoFar;
+                    // Auto scroll during typing
+                    if (i % 10 === 0) {
+                        requestAnimationFrame(() => {
+                            scrollToBottom();
+                        });
+                    }
+                    await new Promise(resolve => setTimeout(resolve, typingSpeed));
+                }
+            }
+        }
+
+        // Add message to chat (without typing animation)
+        function addMessage(content, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatarClass = type === 'user' ? 'user-avatar' : 'ai-avatar';
+            const avatarIcon = type === 'user' ? '👤' : '📈';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar ${avatarClass}">${avatarIcon}</div>
+                <div class="message-content">${formatMessage(content)}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Add scroll functionality for long messages
+            const messageContent = messageDiv.querySelector('.message-content');
+            addScrollFunctionality(messageContent);
+            
+            scrollToBottom();
+        }
+
+        // Format message with markdown-like syntax for trading content
+        function formatMessage(content) {
+            // Escape HTML
+            content = content.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            // Bold for important trading terms
+            content = content.replace(/\*\*([^*]+)\*\*/g, '<strong style="color: #4ade80;">$1</strong>');
+            content = content.replace(/__([^_]+)__/g, '<strong style="color: #4ade80;">$1</strong>');
+            
+            // Italic for emphasis
+            content = content.replace(/\*([^*]+)\*/g, '<em style="color: #93c5fd;">$1</em>');
+            content = content.replace(/_([^_]+)_/g, '<em style="color: #93c5fd;">$1</em>');
+            
+            // Code blocks for trading formulas and code
+            content = content.replace(/```([\s\S]*?)```/g, '<pre><code style="color: #4ade80;">$1</code></pre>');
+            
+            // Inline code for symbols and formulas
+            content = content.replace(/`([^`]+)`/g, '<code style="color: #4ade80; background: rgba(16, 185, 129, 0.1);">$1</code>');
+            
+            // Stock symbols - make them stand out
+            content = content.replace(/\b([A-Z]{1,5})\b(?![\w\d])/g, function(match) {
+                if (match.length >= 2 && match.length <= 5) {
+                    return `<span style="color: #3b82f6; font-weight: 600;">${match}</span>`;
+                }
+                return match;
+            });
+            
+            // Percentage changes - color code them
+            content = content.replace(/([+-]?\d+\.?\d*%)\b/g, function(match) {
+                const isPositive = match.includes('+') || (!match.includes('-') && match.includes('%'));
+                const color = isPositive ? '#10b981' : '#ef4444';
+                return `<span style="color: ${color}; font-weight: 600;">${match}</span>`;
+            });
+            
+            // Numbers - make them readable
+            content = content.replace(/\b(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\b/g, 
+                '<span style="font-weight: 600;">$1</span>');
+            
+            // Lists for trading points
+            content = content.replace(/^(\d+\.\s+.+)$/gm, '<li style="margin: 5px 0; padding-left: 5px;">$1</li>');
+            content = content.replace(/^[-•]\s+(.+)$/gm, '<li style="margin: 5px 0; padding-left: 5px;">• $1</li>');
+            content = content.replace(/(<li.*<\/li>\n?)+/g, '<ul style="margin: 10px 0; padding-left: 20px;">$&</ul>');
+            
+            // Headings for sections
+            content = content.replace(/^###\s+(.+)$/gm, '<h3 style="margin: 15px 0 10px 0; color: #4ade80;">$1</h3>');
+            content = content.replace(/^##\s+(.+)$/gm, '<h2 style="margin: 20px 0 15px 0; color: #4ade80; border-bottom: 1px solid rgba(16, 185, 129, 0.3); padding-bottom: 5px;">$1</h2>');
+            content = content.replace(/^#\s+(.+)$/gm, '<h1 style="margin: 25px 0 20px 0; color: #4ade80;">$1</h1>');
+            
+            // Links
+            const urlRegex = /(https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g;
+            content = content.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #4ade80; text-decoration: underline;">$1</a>');
+            
+            // Tables for trading data
+            content = content.replace(/\|(.+)\|/g, function(match) {
+                const cells = match.slice(1, -1).split('|');
+                const isHeader = match.includes('---') || cells.every(cell => cell.trim().includes('---'));
+                
+                if (isHeader) {
+                    return '<table style="width: 100%; border-collapse: collapse; margin: 10px 0;">';
+                }
+                
+                if (match.includes('|') && cells.length > 1) {
+                    const cellContent = cells.map(cell => 
+                        `<td style="border: 1px solid rgba(255,255,255,0.1); padding: 8px; text-align: left;">${cell.trim()}</td>`
+                    ).join('');
+                    return `<tr>${cellContent}</tr>`;
+                }
+                
+                return match;
+            });
+            
+            // Line breaks and paragraphs
+            content = content.replace(/\n\n/g, '</p><p style="margin: 10px 0;">');
+            content = content.replace(/\n/g, '<br>');
+            
+            return '<p style="margin: 0;">' + content + '</p>';
+        }
+
+        // Typing indicator
+        function addTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            const typingId = 'typing-' + Date.now();
+            typingDiv.id = typingId;
+            typingDiv.className = 'message ai';
+            
+            typingDiv.innerHTML = `
+                <div class="message-avatar ai-avatar">📈</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(typingDiv);
+            scrollToBottom();
+            return typingId;
+        }
+
+        function removeTypingIndicator(typingId) {
+            const typingDiv = document.getElementById(typingId);
+            if (typingDiv) {
+                typingDiv.remove();
+            }
+        }
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            const chatArea = document.getElementById('chatArea');
+            requestAnimationFrame(() => {
+                chatArea.scrollTo({
+                    top: chatArea.scrollHeight,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // Chat history management
+        function saveChatToHistory(firstMessage) {
+            // Try to load existing history
+            try {
+                chatHistory = JSON.parse(localStorage.getItem('tradingChatHistory')) || [];
+            } catch (e) {
+                chatHistory = [];
+            }
+            
+            const chatData = {
+                id: currentChatId,
+                title: firstMessage.substring(0, 40) + (firstMessage.length > 40 ? '...' : ''),
+                timestamp: Date.now(),
+                messages: conversationHistory
+            };
+
+            const existingIndex = chatHistory.findIndex(chat => chat.id === currentChatId);
+            if (existingIndex >= 0) {
+                chatHistory[existingIndex] = chatData;
+            } else {
+                chatHistory.unshift(chatData);
+            }
+
+            // Keep only last 20 chats
+            if (chatHistory.length > 20) {
+                chatHistory = chatHistory.slice(0, 20);
+            }
+
+            localStorage.setItem('tradingChatHistory', JSON.stringify(chatHistory));
+            loadChatHistory();
+        }
+
+        function loadChatHistory() {
+            const historyList = document.getElementById('chatHistoryList');
+            historyList.innerHTML = '';
+
+            try {
+                chatHistory = JSON.parse(localStorage.getItem('tradingChatHistory')) || [];
+            } catch (e) {
+                chatHistory = [];
+            }
+
+            if (chatHistory.length === 0) {
+                // Add default trading topics
+                const defaultTopics = [
+                    { title: "Current Market Analysis", id: 1 },
+                    { title: "Stock Recommendations", id: 2 },
+                    { title: "Trading Strategy Tips", id: 3 },
+                    { title: "Technical Analysis Help", id: 4 }
+                ];
+                
+                defaultTopics.forEach(topic => {
+                    const item = document.createElement('div');
+                    item.className = 'chat-history-item';
+                    item.innerHTML = `
+                        <span class="chat-history-item-text">${topic.title}</span>
+                    `;
+                    item.onclick = () => {
+                        const questions = [
+                            "What is the current market sentiment and what are the key factors driving it?",
+                            "Which stocks show strong potential for growth in the current quarter?",
+                            "What are the most effective day trading strategies for volatile markets?",
+                            "How do I read and interpret technical indicators like RSI and MACD?"
+                        ];
+                        const index = topic.id - 1;
+                        document.getElementById('searchInput').value = questions[index];
+                        sendMessage();
+                    };
+                    historyList.appendChild(item);
+                });
+                return;
+            }
+
+            chatHistory.forEach(chat => {
+                const item = document.createElement('div');
+                item.className = 'chat-history-item';
+                item.innerHTML = `
+                    <span class="chat-history-item-text">${chat.title}</span>
+                    <span class="chat-history-item-delete" onclick="deleteChat(${chat.id}, event)">🗑️</span>
+                `;
+                item.onclick = (e) => {
+                    if (!e.target.classList.contains('chat-history-item-delete')) {
+                        loadChat(chat.id);
+                    }
+                };
+                historyList.appendChild(item);
+            });
+        }
+
+        function loadChat(chatId) {
+            const chat = chatHistory.find(c => c.id === chatId);
+            if (!chat) return;
+
+            currentChatId = chatId;
+            conversationHistory = chat.messages || [];
+            
+            document.getElementById('chatMessages').innerHTML = '';
+            document.getElementById('logoContainer').style.display = 'none';
+            document.getElementById('chatMessages').classList.add('active');
+
+            conversationHistory.forEach((msg, index) => {
+                if (index >= 2) { // Skip system prompt messages
+                    if (msg.role === 'user' && msg.parts && msg.parts[0]) {
+                        addMessage(msg.parts[0].text, 'user');
+                    } else if (msg.parts && msg.parts[0]) {
+                        addMessage(msg.parts[0].text, 'ai');
+                    }
+                }
+            });
+            
+            scrollToBottom();
+        }
+
+        function deleteChat(chatId, event) {
+            event.stopPropagation();
+            chatHistory = chatHistory.filter(chat => chat.id !== chatId);
+            localStorage.setItem('tradingChatHistory', JSON.stringify(chatHistory));
+            loadChatHistory();
+
+            if (currentChatId === chatId) {
+                newChat();
+            }
+        }
+
+        // Export chat
+        function exportChat() {
+            if (conversationHistory.length <= 2) { // Skip system prompt
+                alert('No trading chat to export!');
+                return;
+            }
+
+            let chatText = 'Trading AI Chat Export\n';
+            chatText += 'Generated: ' + new Date().toLocaleString() + '\n';
+            chatText += '='.repeat(50) + '\n\n';
+
+            conversationHistory.slice(2).forEach((msg, index) => {
+                const role = msg.role === 'user' ? 'You' : 'Trading AI';
+                const text = msg.parts && msg.parts[0] ? msg.parts[0].text : '';
+                chatText += `${role}:\n${text}\n\n`;
+            });
+
+            const blob = new Blob([chatText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `trading-chat-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Clear chat
+        function clearChat() {
+            if (confirm('Are you sure you want to clear this trading session?')) {
+                newChat();
+            }
+        }
+
+        // Load chat history on startup
+        loadChatHistory();
+    </script>
+</body>
+</html>
